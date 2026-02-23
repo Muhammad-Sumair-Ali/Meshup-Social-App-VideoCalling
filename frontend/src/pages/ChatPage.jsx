@@ -10,16 +10,64 @@ import {
   Chat,
   MessageInput,
   MessageList,
+  MessageSimple,
   Thread,
   Window,
+  useMessageContext,
 } from "stream-chat-react";
 import { StreamChat } from "stream-chat";
 import toast from "react-hot-toast";
 
 import ChatLoader from "../components/loaders/ChatLoader";
 import CallButton from "../components/CallButton";
+import { translateText } from "../lib/api";
+import { LanguagesIcon } from "lucide-react";
 
 const STREAM_API_KEY = import.meta.env.VITE_STREAM_API_KEY;
+
+const CustomMessage = (props) => {
+  const { message } = useMessageContext();
+  const [translation, setTranslation] = useState(null);
+  const [isTranslating, setIsTranslating] = useState(false);
+  const { authUser } = useAuthUser();
+
+  const handleTranslate = async () => {
+    try {
+      setIsTranslating(true);
+      // Translate to user's native language
+      const targetLang = authUser?.nativeLanguage || "en";
+      const result = await translateText(message.text, targetLang);
+      setTranslation(result.translatedText);
+    } catch (error) {
+      console.error("Translation error:", error);
+      toast.error("Translation failed.");
+    } finally {
+      setIsTranslating(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col">
+      <MessageSimple {...props} />
+      {translation && (
+        <div className="bg-base-300 p-2 rounded-lg text-xs italic mt-1 ml-10  max-w-[50%] my-1 border-l-4 border-primary">
+          <span className="font-bold non-italic mr-1 text-primary">Translation:</span>
+          {translation}
+        </div>
+      )}
+      {!translation && message.text && (
+        <button
+          onClick={handleTranslate}
+          className="btn btn-ghost btn-xs w-fit ml-10 opacity-50 hover:opacity-100 flex gap-1"
+          disabled={isTranslating}
+        >
+          <LanguagesIcon className="size-3" />
+          {isTranslating ? "Translating..." : "Translate"}
+        </button>
+      )}
+    </div>
+  );
+};
 
 const ChatPage = () => {
   const { id: targetUserId } = useParams();
@@ -38,6 +86,7 @@ const ChatPage = () => {
 
   useEffect(() => {
     const initChat = async () => {
+      console.log("tokenData:", tokenData);
       if (!tokenData?.token || !authUser) return;
 
       try {
@@ -49,7 +98,7 @@ const ChatPage = () => {
           {
             id: authUser._id,
             name: authUser.fullName,
-            image: authUser.profilePic,
+            image: authUser.profilePic || "https://avatar.iran.liara.run/public/job/operator/22",
           },
           tokenData.token
         );
@@ -102,7 +151,7 @@ const ChatPage = () => {
             <CallButton handleVideoCall={handleVideoCall} />
             <Window>
               <ChannelHeader />
-              <MessageList />
+              <MessageList Message={CustomMessage} />
               <MessageInput focus />
             </Window>
           </div>

@@ -3,6 +3,7 @@ import useAuthUser from "../../hooks/useAuthUser";
 import { BellIcon, LogOutIcon, ShipWheelIcon } from "lucide-react";
 import ThemeSelector from "../ThemeSelector";
 import useLogout from "../../hooks/useLogout";
+import Avatar from "../Avatar";
 
 const Navbar = () => {
   const { authUser } = useAuthUser();
@@ -27,7 +28,7 @@ const Navbar = () => {
               <Link to="/" className="flex items-center gap-2.5">
                 <ShipWheelIcon className="size-9 text-primary" />
                 <span className="text-3xl font-bold font-mono bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary  tracking-wider">
-                  Streamify
+                  Meshup
                 </span>
               </Link>
             </div>
@@ -45,8 +46,8 @@ const Navbar = () => {
           <ThemeSelector />
 
           <div className="avatar">
-            <div className="w-9 rounded-full">
-              <img src={authUser?.profilePic} alt="User Avatar" rel="noreferrer" />
+            <div className="w-9 h-9 rounded-full bg-gray-200 overflow-hidden">
+              <Avatar src={authUser?.profilePic} alt="User Avatar" />
             </div>
           </div>
 
